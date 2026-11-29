@@ -82,8 +82,10 @@ reports/  测试报告输出
 | 11.25 Day2 | 容器与统计（set / dict / Counter） | `learn/day02_wordcount.py`（5/5 通过）+ `docs/w1d2.md` |
 | 11.27 Day3 | 文件与日志解析、正则命名分组 | `tools/log_parse.py`（5/5 通过，并通过"换日志不改代码"验收） |
 | 11.28 Day4 | 命令行工具 argparse | `tools/log_cli.py`（4/4 通过） |
+| 11.28 Day5 | 弹性格：补 Day4 + README | 仓库首页可展示 |
+| 11.29 Day6 | 第 1 周复盘 | `docs/week1_review.md`（含五问抽查与错题记录） |
 
-（11.26 家中事务，已顺延）
+（11.26 家中事务，已用弹性格顺延）
 
 ## 下一步
 

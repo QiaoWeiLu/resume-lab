@@ -76,27 +76,27 @@ def test_parse_empty():
     assert dirty == 0
 
 
-def test_count_levels():
+def test_count_levels(records):
     """级别统计：INFO=15、WARN=4、ERROR=4、DEBUG=2。
 
     要求：先 parse_log(SAMPLE) 拿 records，再断言
         count_levels(records) == {"INFO": 15, "WARN": 4, "ERROR": 4, "DEBUG": 2}
     """
-    records,_ = parse_log(SAMPLE)
+    # records,_ = parse_log(SAMPLE)
     assert count_levels(records) == {"INFO": 15, "WARN": 4, "ERROR": 4, "DEBUG": 2}
 
 
 
-def test_time_span():
+def test_time_span(records):
     """时间跨度：最早 08:00:01，最晚 08:20:05。
 
     要求：断言 time_span(records) == ("2026-11-24 08:00:01", "2026-11-24 08:20:05")
     """
-    records,_ = parse_log(SAMPLE)
+    # records,_ = parse_log(SAMPLE)
     assert time_span(records) == ("2026-11-24 08:00:01", "2026-11-24 08:20:05")
 
 
-def test_module_messages():
+def test_module_messages(records):
     """模块+消息列表：25 项，第 1 项是 ('system', 'boot sequence started')。
 
     要求：
@@ -105,7 +105,7 @@ def test_module_messages():
         assert pairs[0] == ("system", "boot sequence started")
     再补一条：第 12 项（下标 11）是 ('perception', 'lane detection timeout')
     """
-    records, _ = parse_log(SAMPLE)
+    # records, _ = parse_log(SAMPLE)
     pairs = module_messages(records)
     assert len(pairs) == 25
     assert pairs[0] == ("system", "boot sequence started")

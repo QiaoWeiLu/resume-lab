@@ -71,9 +71,10 @@ options:
 ```
 learn/    每天的语法练习脚本（day01_basics.py 10 题、day02_wordcount.py 5 题）
 tools/    日志分析工具，第一周成果
-tests/    pytest 用例（第二周开始）
-docs/     学习笔记（w1d1.md / w1d2.md / w1d3.md）
-reports/  测试报告输出
+tests/    pytest 用例（23 条，conftest.py 提供共享 fixture）
+docs/     学习笔记（w1d1.md / w1d2.md / w1d3.md / week1_review.md / week2_review.md）
+reports/  测试报告输出（不入库）
+.github/  GitHub Actions 流水线（push 触发 pytest）
 ```
 
 ## 进度
@@ -86,12 +87,16 @@ reports/  测试报告输出
 | 11.28 Day4 | 命令行工具 argparse | `tools/log_cli.py`（4/4 通过） |
 | 11.28 Day5 | 弹性格：补 Day4 + README | 仓库首页可展示 |
 | 11.29 Day6 | 第 1 周复盘 | `docs/week1_review.md`（含五问抽查与错题记录） |
+| 11.30 Day7 | pytest 骨架，8 条用例 | `tests/test_log_parse.py`（8 passed） |
+| 12.01 Day8 | fixture 复用 + parametrize 批量 | `tests/conftest.py`、`tests/test_parametrize.py`（18 passed） |
+| 12.03 Day9 | 自写夹具链式依赖 + CI 落地 | `tests/test_practice.py`（5 passed）、`.github/workflows/test.yml`（CI 绿） |
+| 12.03 Day10 | 第 2 周复盘 | `docs/week2_review.md`（含 CI 踩坑与五问批改） |
 
-（11.26 家中事务，已用弹性格顺延）
+（11.26 家中事务、12.02 缺课，均用弹性格顺延；周五周六按个人安排不学习）
 
 ## 下一步
 
-第二周：pytest 用例化 + GitHub Actions 持续集成，把 `tools/` 里的函数变成有断言、有报告、有 CI 绿灯的工程项目。
+第三周：从"写测试"转入"用例管理与自动化执行"——测试数据外置、用例组织、失败重跑与报告汇总。
 
 ## 环境
 

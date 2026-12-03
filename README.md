@@ -1,5 +1,7 @@
 # 测试能力重建计划
 
+[![CI](https://github.com/QiaoWeiLu/resume-lab/actions/workflows/test.yml/badge.svg)](https://github.com/QiaoWeiLu/resume-lab/actions/workflows/test.yml)
+
 车载方向 Python 与测试工程复训项目。目标不是"学完 Python"，而是把车载测试里最常遇到的三类活儿做成能跑的工具：**日志解析、用例管理、自动化执行**。
 
 当前进度：第 1 周（2026.11.24 起）。

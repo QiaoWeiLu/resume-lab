@@ -1,0 +1,16 @@
+{
+  "filter_by_level": [
+    ["ERROR", 4],
+    ["WARN", 4],
+    ["INFO",15],
+    ["DEBUG",2]
+  ],
+  "module_message_count": [
+    ["perception", 6],
+    ["system", 5],
+    ["can", 5],
+    ["planner", 4],
+    ["control", 3],
+    ["camera", 2]
+  ]
+}

@@ -7,22 +7,22 @@
 
 跑法：python -m pytest tests -v
 """
+import json
+from pathlib import Path
 
 import pytest
 
 from tools.log_parse import count_levels, module_messages
 
 
-# ---------------------------------------------------------------- A 示范：parametrize
-@pytest.mark.parametrize(
-    "level, expected",
-    [
-        ("ERROR", 4),
-        ("WARN", 4),
-        ("INFO", 15),
-        ("DEBUG", 2),
-    ],
-)
+def _load_cases():
+    path = Path(__file__).parent / "data" / "level_cases.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+CASES = _load_cases()
+
+# ---------------------------------------------------------------- A：按级别过滤
+@pytest.mark.parametrize("level, expected", CASES["filter_by_level"])
 def test_filter_by_level(records, level, expected):
     """按级别过滤后，条数应该等于 expected。
 
@@ -33,18 +33,8 @@ def test_filter_by_level(records, level, expected):
     assert len(filtered) == expected
 
 
-# ---------------------------------------------------------------- B 待填：按模块统计
-@pytest.mark.parametrize(
-    "module, expected",
-    [
-        ("perception", 6),
-        ("system", 5),
-        ("can", 5),
-        ("planner", 4),
-        ("control", 3),
-        ("camera", 2),
-    ],
-)
+# ---------------------------------------------------------------- B：按模块统计
+@pytest.mark.parametrize("module, expected", CASES["module_message_count"])
 def test_module_message_count(records, module, expected):
     """每个模块产出的消息条数应等于 expected。
 

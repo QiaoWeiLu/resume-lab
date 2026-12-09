@@ -9,6 +9,7 @@
 今天要填 6 条用例（第 3 条已给出，作为示范）。
 每条用例只测一件事，断言用裸 `assert`，失败时 pytest 会自动显示实际值。
 """
+import pytest
 
 from tools.log_parse import (
     SAMPLE,
@@ -27,6 +28,7 @@ def test_read_missing_file():
 
 
 # ---------------------------------------------------------------- 待填
+@pytest.mark.smoke
 def test_read_utf8():
     """utf-8 文件能读出来。
 
@@ -44,7 +46,7 @@ def test_read_gbk():
     text = read_text("tools/sample_gbk.log")
     assert "系统自检完成" in text
 
-
+@pytest.mark.smoke
 def test_parse_counts():
     """解析样本：26 行里 25 行有效、1 行脏行。
 

@@ -22,6 +22,8 @@ def _load_cases():
 CASES = _load_cases()
 
 # ---------------------------------------------------------------- A：按级别过滤
+@pytest.mark.smoke
+@pytest.mark.data
 @pytest.mark.parametrize("level, expected", CASES["filter_by_level"])
 def test_filter_by_level(records, level, expected):
     """按级别过滤后，条数应该等于 expected。
@@ -34,6 +36,7 @@ def test_filter_by_level(records, level, expected):
 
 
 # ---------------------------------------------------------------- B：按模块统计
+@pytest.mark.data
 @pytest.mark.parametrize("module, expected", CASES["module_message_count"])
 def test_module_message_count(records, module, expected):
     """每个模块产出的消息条数应等于 expected。

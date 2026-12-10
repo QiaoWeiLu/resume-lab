@@ -1,16 +1,9 @@
 {
-  "filter_by_level": [
+  "desc": "按级别统计条数，期望值来自 tools/sample.log",
+  "cases": [
     ["ERROR", 4],
     ["WARN", 4],
-    ["INFO",15],
-    ["DEBUG",2]
-  ],
-  "module_message_count": [
-    ["perception", 6],
-    ["system", 5],
-    ["can", 5],
-    ["planner", 4],
-    ["control", 3],
-    ["camera", 2]
+    ["INFO", 15],
+    ["DEBUG", 2]
   ]
 }

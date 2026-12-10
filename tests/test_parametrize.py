@@ -15,16 +15,20 @@ import pytest
 from tools.log_parse import count_levels, module_messages
 
 
-def _load_cases():
-    path = Path(__file__).parent / "data" / "level_cases.json"
+DATA_DIR = Path(__file__).parent / "data"
+
+def _load(name):
+    """按场景名读数据文件，返回整个字典。"""
+    path = DATA_DIR / f"{name}.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
-CASES = _load_cases()
+LEVEL_CASES = _load("level_cases")["cases"]
+MODULE_CASES = _load("module_cases")["cases"]
 
 # ---------------------------------------------------------------- A：按级别过滤
 @pytest.mark.smoke
 @pytest.mark.data
-@pytest.mark.parametrize("level, expected", CASES["filter_by_level"])
+@pytest.mark.parametrize("level, expected", LEVEL_CASES)
 def test_filter_by_level(records, level, expected):
     """按级别过滤后，条数应该等于 expected。
 
@@ -37,7 +41,7 @@ def test_filter_by_level(records, level, expected):
 
 # ---------------------------------------------------------------- B：按模块统计
 @pytest.mark.data
-@pytest.mark.parametrize("module, expected", CASES["module_message_count"])
+@pytest.mark.parametrize("module, expected", MODULE_CASES)
 def test_module_message_count(records, module, expected):
     """每个模块产出的消息条数应等于 expected。
 

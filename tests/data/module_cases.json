@@ -1,0 +1,11 @@
+{
+  "desc": "按模块统计消息条数，期望值来自 tools/sample.log；六个模块合计 25 条，与有效记录数一致",
+  "cases": [
+    ["perception", 6],
+    ["system", 5],
+    ["can", 5],
+    ["planner", 4],
+    ["control", 3],
+    ["camera", 2]
+  ]
+}

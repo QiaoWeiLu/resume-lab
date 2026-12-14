@@ -22,7 +22,6 @@ def test_info_is_most(levels):
         ("DEBUG", 2),
     ],
 )
-
 @pytest.mark.data
 def test_level_count(levels, level, expected):
     assert levels[level] == expected

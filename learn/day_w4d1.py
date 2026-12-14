@@ -25,7 +25,6 @@ from tools.log_parse import parse_log, read_text  # noqa: E402
 
 
 def count_levels(records):
-    # TODO: 在这里写（一行）
     return Counter(r["level"] for r in records)
 
 

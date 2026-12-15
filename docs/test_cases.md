@@ -42,10 +42,14 @@
 | TC-21 | REQ-05 | 模块计数 planner | 同上 | `module="planner"` | 4 条 | P1 | data | `test_parametrize.py::test_module_message_count[planner-4]` |
 | TC-22 | REQ-05 | 模块计数 control | 同上 | `module="control"` | 3 条 | P1 | data | `test_parametrize.py::test_module_message_count[control-3]` |
 | TC-23 | REQ-05 | 模块计数 camera | 同上 | `module="camera"` | 2 条 | P1 | data | `test_parametrize.py::test_module_message_count[camera-2]` |
+| TC-24 | REQ-06 | 默认参数输出全量报告 | 用 `tools/sample.log` | `["tools/sample.log"]` | 含总行数 26 / 有效 25 / 脏行 1 / 时间跨度 / 四级统计 | P0 | - | `test_log_cli.py::test_default_output` |
+| TC-25 | REQ-06 | `--level ERROR` 只输出该级别 | 同上 | `["tools/sample.log","--level","ERROR"]` | 含 `级别过滤: ERROR`；消息行 = 4 条 | P0 | - | `test_log_cli.py::test_level_filter` |
+| TC-26 | REQ-06 | `--top 3` 限制输出条数 | 同上 | `["tools/sample.log","--top","3"]` | 含 `前 3 条`；消息行 ≤ 3 | P1 | - | `test_log_cli.py::test_top_limit` |
+| TC-27 | REQ-06 | 文件不存在给提示不崩 | 路径不存在 | `["tools/no_such_file.log"]` | 含 `文件读取失败或不存在`；**不含** `总行数` | P1 | - | `test_log_cli.py::test_missing_file` |
 
 ## 三、覆盖与缺口
 
-**用例总数 23 条，与 `pytest` 收集到的 23 条一致。**
+**用例总数 27 条，与 `pytest` 收集到的 27 条一致。**
 
 | 需求 | 用例数 | 状态 |
 |---|---|---|
@@ -54,20 +58,16 @@
 | REQ-03 级别统计 | 10 | 已覆盖 |
 | REQ-04 时间跨度 | 1 | 已覆盖 |
 | REQ-05 模块统计 | 7 | 已覆盖 |
-| REQ-06 命令行接口 | **0** | **未覆盖，缺口** |
+| REQ-06 命令行接口 | 4 | 已覆盖（12.15 补齐） |
 
-### REQ-06 的缺口说明
+### REQ-06 的补齐记录
 
-`tools/log_cli.py` 有 `build_parser` / `report` / `main` 三个函数，**目前一条自动化用例都没有**。这是清单表发现的第一个真实漏洞——功能已经交付并在 README 里宣传，但没有任何回归保护。
+12.14 建表时发现：`tools/log_cli.py` 的 `build_parser` / `report` / `main` **一条自动化用例都没有**，功能已交付、已写进 README，但没有任何回归保护。这是清单表发现的第一个真实漏洞。
 
-待补用例（下周补）：
+12.15 补齐 TC-24 ~ TC-27，写进 `tests/test_log_cli.py`。补齐过程中遇到并解决了两个技术点：
 
-| 用例ID | 需求ID | 用例名 | 预期结果 | 优先级 |
-|---|---|---|---|---|
-| TC-24 | REQ-06 | 默认参数输出全量报告 | 报告中含 `INFO=15` 等四级统计 | P0 |
-| TC-25 | REQ-06 | `--level ERROR` 只输出该级别 | 输出中不含 INFO / WARN / DEBUG 条目 | P0 |
-| TC-26 | REQ-06 | `--top 3` 限制输出条数 | 条目数 ≤ 3 | P1 |
-| TC-27 | REQ-06 | 传入不存在的文件 | 有友好提示，不抛未捕获异常 | P1 |
+1. **导入路径不兼容**：`log_cli.py` 写的是 `from log_parse import ...`，只在 `python tools/log_cli.py` 时有效；pytest 从仓库根跑会 `ModuleNotFoundError`。改为 `try: from tools.log_parse ... / except ModuleNotFoundError: from log_parse ...`，两种方式都通。
+2. **函数无返回值怎么测**：`main()` 只 `print` 不 `return`，用 pytest 内置 fixture `capsys` 截获标准输出——`capsys.readouterr().out` 得到输出字符串再断言。
 
 ## 四、优先级规则
 
@@ -75,5 +75,5 @@
 - **P1**：单个场景错，但工具整体还能用（某个级别数错、时间跨度错）
 - **P2**：辅助性断言，错了不影响主结论（"INFO 最多"这种相对关系）
 
-**现有 P0 共 4 条**（TC-02、TC-03、TC-04、TC-06），加上待补的 TC-24、TC-25 后为 6 条。
+**现有 P0 共 6 条**（TC-02、TC-03、TC-04、TC-06、TC-24、TC-25）。
 P0 全塞满等于没有优先级，所以这个规模是合适的。

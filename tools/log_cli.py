@@ -19,13 +19,24 @@ import argparse
 import contextlib
 import io
 
-from log_parse import (
-    count_levels,
-    module_messages,
-    parse_log,
-    read_text,
-    time_span,
-)
+try:
+    # 被 pytest 或其他模块导入时：从仓库根目录找 tools.log_parse
+    from tools.log_parse import (
+        count_levels,
+        module_messages,
+        parse_log,
+        read_text,
+        time_span,
+    )
+except ModuleNotFoundError:
+    # 直接 python tools/log_cli.py 运行时：脚本所在目录就是 tools/
+    from log_parse import (
+        count_levels,
+        module_messages,
+        parse_log,
+        read_text,
+        time_span,
+    )
 
 
 def build_parser():

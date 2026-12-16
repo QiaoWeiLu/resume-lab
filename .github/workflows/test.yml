@@ -16,8 +16,19 @@ jobs:
         with:
           python-version: '3.11'
 
-      - run: pip install pytest
+      - run: pip install pytest pytest-html
 
-      - run: python -m pytest tests -v
+      # 全量：跑完出一份 HTML 报告
+      - run: python -m pytest tests -v --html=reports/test_report.html --self-contained-html
 
-      - run: python -m pytest tests -m smoke -v
+      # 冒烟：单独出一份，方便快速看主干是否还活着
+      - run: python -m pytest tests -m smoke -v --html=reports/smoke_report.html --self-contained-html
+
+      # 报告作为构建产物上传，失败时也要传（否则最需要报告的时候反而拿不到）
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-reports
+          path: reports/
+          retention-days: 7

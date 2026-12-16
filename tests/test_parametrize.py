@@ -50,4 +50,4 @@ def test_module_message_count(records, module, expected):
     提示：列表推导 + if 过滤，再 len()。也可以直接数 records 里 module 匹配的条数。
     """
     count = len([r for r in records if r['module'] == module])
-    assert count == expected
+    assert count == expected, f"模块 {module} 实际 {count} 条，期望 {expected} 条"

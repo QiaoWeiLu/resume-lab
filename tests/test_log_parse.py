@@ -84,8 +84,9 @@ def test_count_levels(records):
     要求：先 parse_log(SAMPLE) 拿 records，再断言
         count_levels(records) == {"INFO": 15, "WARN": 4, "ERROR": 4, "DEBUG": 2}
     """
-    # records,_ = parse_log(SAMPLE)
-    assert count_levels(records) == {"INFO": 15, "WARN": 4, "ERROR": 4, "DEBUG": 2},f"级别统计为INFO=15、WARN=4、ERROR=4、DEBUG=2, 实际为{count_levels(records)}"
+    actual = count_levels(records)
+    expected = {"INFO": 15, "WARN": 4, "ERROR": 4, "DEBUG": 2}
+    assert actual == expected, f"级别统计不符：期望 {expected}，实际 {actual}"
 
 
 
@@ -94,8 +95,9 @@ def test_time_span(records):
 
     要求：断言 time_span(records) == ("2026-11-24 08:00:01", "2026-11-24 08:20:05")
     """
-    # records,_ = parse_log(SAMPLE)
-    assert time_span(records) == ("2026-11-24 08:00:01", "2026-11-24 08:20:05") ,f"时间跨度应为2026-11-24 08:00:01,2026-11-24 08:20:05， 实际为{time_span(records)}"
+    actual = time_span(records)
+    expected = ("2026-11-24 08:00:01", "2026-11-24 08:20:05")
+    assert actual == expected, f"时间跨度不符：期望 {expected}，实际 {actual}"
 
 
 def test_module_messages(records):

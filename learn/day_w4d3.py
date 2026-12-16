@@ -23,7 +23,15 @@ import argparse
 
 
 def build_parser():
-    ...
+    p = argparse.ArgumentParser(description="车载日志解析工具")
+    p.add_argument("path",help = "日志文件路径")
+    p.add_argument("--top",type=int,default=10,help="显示前 N 条，默认 10")
+    p.add_argument("--level",
+                 choices=['INFO','WARN','ERROR','DEBUG'],
+                 default=None,
+                 help="只统计某个级别"
+                 )
+    return p
 
 
 

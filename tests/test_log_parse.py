@@ -58,9 +58,9 @@ def test_parse_counts():
     再断言第 1 条记录的 level 是 'INFO'、module 是 'system'。
     """
     records, dirty = parse_log(SAMPLE)
-    assert len(SAMPLE.splitlines()) == 26
-    assert len(records) == 25
-    assert dirty == 1
+    assert len(SAMPLE.splitlines()) == 26, f"样本文本应为 26 行，实际 {len(SAMPLE.splitlines())} 行"
+    assert len(records) == 25, f"有效记录应为 25 条，实际 {len(records)} 条"
+    assert dirty == 1, f"脏行应为 1 条，实际 {dirty} 条"
     assert records[0]["level"] == "INFO"
     assert records[0]["module"] == "system"
     
@@ -85,7 +85,7 @@ def test_count_levels(records):
         count_levels(records) == {"INFO": 15, "WARN": 4, "ERROR": 4, "DEBUG": 2}
     """
     # records,_ = parse_log(SAMPLE)
-    assert count_levels(records) == {"INFO": 15, "WARN": 4, "ERROR": 4, "DEBUG": 2}
+    assert count_levels(records) == {"INFO": 15, "WARN": 4, "ERROR": 4, "DEBUG": 2},f"级别统计为INFO=15、WARN=4、ERROR=4、DEBUG=2, 实际为{count_levels(records)}"
 
 
 
@@ -95,7 +95,7 @@ def test_time_span(records):
     要求：断言 time_span(records) == ("2026-11-24 08:00:01", "2026-11-24 08:20:05")
     """
     # records,_ = parse_log(SAMPLE)
-    assert time_span(records) == ("2026-11-24 08:00:01", "2026-11-24 08:20:05")
+    assert time_span(records) == ("2026-11-24 08:00:01", "2026-11-24 08:20:05") ,f"时间跨度应为2026-11-24 08:00:01,2026-11-24 08:20:05， 实际为{time_span(records)}"
 
 
 def test_module_messages(records):

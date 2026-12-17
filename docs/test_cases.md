@@ -46,19 +46,35 @@
 | TC-25 | REQ-06 | `--level ERROR` 只输出该级别 | 同上 | `["tools/sample.log","--level","ERROR"]` | 含 `级别过滤: ERROR`；消息行 = 4 条 | P0 | - | `test_log_cli.py::test_level_filter` |
 | TC-26 | REQ-06 | `--top 3` 限制输出条数 | 同上 | `["tools/sample.log","--top","3"]` | 含 `前 3 条`；消息行 ≤ 3 | P1 | - | `test_log_cli.py::test_top_limit` |
 | TC-27 | REQ-06 | 文件不存在给提示不崩 | 路径不存在 | `["tools/no_such_file.log"]` | 含 `文件读取失败或不存在`；**不含** `总行数` | P1 | - | `test_log_cli.py::test_missing_file` |
+| TC-28 | REQ-01 | 两种编码都解不开返回空串 | 造一个非法字节文件 | `b"\xff\xfe\xfd\xff"` | 返回 `""`，不抛异常 | P1 | - | `test_log_parse.py::test_read_both_encoding_fail` |
+| TC-29 | REQ-02 | 空行被跳过且不计脏行 | 样本每行后插一个空行 | `SAMPLE.replace("\n","\n\n")` | `len(records)==25`、`dirty==1` | P1 | - | `test_log_parse.py::test_parse_skip_blank_lines` |
+| TC-30 | REQ-04 | 空记录列表 | 无 | `[]` | 返回 `("", "")` | P1 | - | `test_log_parse.py::test_time_span_empty` |
 
 ## 三、覆盖与缺口
 
-**用例总数 27 条，与 `pytest` 收集到的 27 条一致。**
+**用例总数 30 条，与 `pytest` 收集到的 30 条一致。**
 
 | 需求 | 用例数 | 状态 |
 |---|---|---|
-| REQ-01 读文件（含编码回退、文件不存在） | 3 | 已覆盖 |
-| REQ-02 解析（含脏行、空文本） | 2 | 已覆盖 |
+| REQ-01 读文件（含编码回退、文件不存在、双编码失败） | 4 | 已覆盖 |
+| REQ-02 解析（含脏行、空文本、空行跳过） | 3 | 已覆盖 |
 | REQ-03 级别统计 | 10 | 已覆盖 |
-| REQ-04 时间跨度 | 1 | 已覆盖 |
+| REQ-04 时间跨度（含空列表） | 2 | 已覆盖 |
 | REQ-05 模块统计 | 7 | 已覆盖 |
 | REQ-06 命令行接口 | 4 | 已覆盖（12.15 补齐） |
+
+### 代码覆盖率（12.17 补测后）
+
+```
+tools\log_parse.py      65     22    66%   158-193, 197
+tools\log_cli.py        63     28    56%   31-33, 122-125, 130-154, 158-163
+TOTAL                  128     50    61%
+```
+
+**剩余未覆盖行全部是"不该被 pytest 覆盖"的代码**：两个文件的自测区 `_run()` / `_check()`、`__main__` 入口、以及 `log_cli` 里 `except ModuleNotFoundError` 的备选 import 分支。业务逻辑本身已无未覆盖分支。
+
+补 TC-28~30 之前覆盖率 58%，补之后 61%；`log_parse.py` 从 60% 升到 66%，剩余 36 行全是自测区。
+
 
 ### REQ-06 的补齐记录
 

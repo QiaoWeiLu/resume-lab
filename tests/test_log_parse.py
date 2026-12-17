@@ -114,3 +114,23 @@ def test_module_messages(records):
     assert len(pairs) == 25
     assert pairs[0] == ("system", "boot sequence started")
     assert pairs[11] == ("perception", "lane detection timeout")
+
+
+def test_read_both_encoding_fail(tmp_path):
+    """TC-28 / REQ-01：UTF-8 和 GBK 都解不开时，返回空串而不是抛异常。"""
+    bad = tmp_path / "bad.log"
+    bad.write_bytes(b"\xff\xfe\xfd\xff")
+
+    assert read_text(str(bad)) == ""
+
+def test_parse_skip_blank_lines():
+    """TC-29 / REQ-02：文本里有空行，空行既不进 records，也不计入 dirty。"""
+    text = SAMPLE.replace("\n", "\n\n")     # 每行后面插一个空行
+    records, dirty = parse_log(text)
+
+    assert len(records) == 25
+    assert dirty == 1
+
+def test_time_span_empty():
+    """TC-30 / REQ-04：空记录列表返回 ("", "")。"""
+    assert time_span([]) == ("", "")

@@ -31,4 +31,9 @@ from tools.log_cli import main  # noqa: E402
 
 
 def test_top_five(capsys):
-    ...
+    main(["tools/sample.log","--top","5"])
+    out = capsys.readouterr().out
+    assert "前 5 条" in out
+    message_count = out.count(" | ")
+    assert message_count == 5,f"模块消息应为 5 条，实际 {message_count} 条"
+

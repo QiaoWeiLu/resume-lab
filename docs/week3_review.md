@@ -12,7 +12,7 @@
 | 用例分组 | `smoke` 6 条、`data` 14 条，注册在 `pytest.ini` |
 | 数据文件 | `tests/data/level_cases.json`、`module_cases.json`（按场景拆分） |
 | CI | 每次 push 跑两轮：全量 23 条 + 冒烟 6 条 |
-| 面试准备 | `docs/interview_qs.md`（10 题已批）、`docs/interview_adas.md`（10 题已批） |
+| 面试准备 | `docs/interview_2026-12-09.md`（10 题已批）、`docs/interview_2026-12-10_adas.md`（10 题已批） |
 
 可展示成果：**数据与代码彻底分离的测试工程**——改期望值只动 JSON，不动 `.py`；用例可按用途分组执行；CI 双轮验证。
 

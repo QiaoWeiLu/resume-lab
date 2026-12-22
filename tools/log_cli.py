@@ -60,11 +60,16 @@ def build_parser():
         choices=["INFO", "WARN", "ERROR", "DEBUG"],
         default=None,
         help="只统计某个级别",
-    )      
+    )
+    p.add_argument(
+        "--module",
+        default=None,
+        help="只显示指定模块的消息（总行数/时间跨度/级别统计仍按全量计算）",
+    )
     return p
 
 
-def report(path, top=10, level=None):
+def report(path, top=10, level=None ,module=None):
     """读取并解析日志，把结果打印到屏幕。输出必须严格长这样：
 
     总行数: 26, 有效: 25, 脏行: 1
@@ -100,6 +105,10 @@ def report(path, top=10, level=None):
         records = [r for r in records if r["level"] == level]
         print(f"级别过滤: {level}")
 
+    if module is not None:
+        records = [r for r in records if r["module"] == module]
+        print(f"模块过滤: {module}")
+
     pairs = module_messages(records)[:top]
     print(f"模块消息（前 {top} 条）:")
     for mod, msg in pairs:
@@ -113,7 +122,7 @@ def main(argv=None):
           report(args.path, args.top, args.level)
     """
     args = build_parser().parse_args(argv)
-    report(args.path, args.top, args.level)
+    report(args.path, args.top, args.level, args.module)
 
 
 # ---------------------------------------------------------------- 自测区

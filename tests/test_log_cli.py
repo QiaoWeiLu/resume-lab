@@ -76,3 +76,30 @@ def test_missing_file(capsys):
 
     assert "文件读取失败或不存在" in out
     assert "总行数" not in out
+
+
+def test_module_filter(capsys):
+    
+    main(["tools/sample.log", "--module", "perception"])
+    out = capsys.readouterr().out
+
+    assert out.count("perception | ") == 6
+    assert "system | boot sequence started" not in out
+    assert "INFO=15" in out
+
+def test_module_default_unchanged(capsys):
+    
+    main(["tools/sample.log"])
+    out = capsys.readouterr().out
+
+    assert "模块过滤:" not in out
+    assert "有效: 25" in out
+    assert "级别统计: INFO=15" in out
+
+def test_module_unknown(capsys):
+    
+    main(["tools/sample.log", "--module", "nosuchmodule"])
+    out = capsys.readouterr().out
+
+    assert out.count(" | ") == 0
+    assert "模块过滤: nosuchmodule" in out

@@ -23,6 +23,8 @@
 python tools/log_cli.py tools\sample.log
 python tools/log_cli.py tools\sample.log --top 3
 python tools/log_cli.py tools\sample.log --level ERROR
+python tools/log_cli.py tools\sample.log --module perception
+python tools/log_cli.py tools\sample.log --level ERROR --module control
 python tools/log_cli.py --help
 ```
 
@@ -43,7 +45,9 @@ python tools/log_cli.py --help
 
 ```
 $ python tools/log_cli.py --help
-usage: log_cli.py [-h] [--top TOP] [--level {INFO,WARN,ERROR,DEBUG}] path
+usage: log_cli.py [-h] [--top TOP] [--level {INFO,WARN,ERROR,DEBUG}]
+                  [--module MODULE]
+                  path
 
 车载日志解析工具
 
@@ -55,7 +59,10 @@ options:
   --top TOP             显示前 N 条，默认 10
   --level {INFO,WARN,ERROR,DEBUG}
                         只统计某个级别
+  --module MODULE       只显示指定模块的消息（总行数/时间跨度/级别统计仍按全量计算）
 ```
+
+`--level` 与 `--module` 可以叠加，两个过滤都只作用于消息列表，不影响文件级统计。模块名是自由文本，所以不对 `--module` 做 `choices` 校验：传不存在的模块名会输出 0 条消息、正常退出。
 
 ### 实现要点
 

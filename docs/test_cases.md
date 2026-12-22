@@ -14,6 +14,8 @@
 | REQ-04 | 计算首末记录的时间跨度，格式 `YYYY-MM-DD HH:MM:SS`；无记录返回 `("","")` | 元组两个字符串值 |
 | REQ-05 | 按 module 统计消息条数 | 各模块条数与期望值一致 |
 | REQ-06 | 命令行支持 `path`、`--top N`、`--level` 三个参数 | 输出内容与参数筛选结果 |
+| REQ-07 | 命令行新增 `--module NAME`：在消息列表上只保留该模块的记录（与 `--level` 同一位置过滤，不改变总行数 / 时间跨度 / 级别统计这三项文件级统计）；同时打印一行 `模块过滤: NAME`。不传时输出与改动前完全一致（向后兼容）。模块名不存在或为空串时输出 0 条消息、正常退出、不报错 | 消息行数 / 是否出现指定模块以外的模块 / 不传时的输出 / 非法模块名是否报错 |
+| REQ-07 | 命令行新增 `--module NAME`先按模块过滤记录，再做统计与打印，不传时行为完全不变，非法 / 不存在的模块名输出 0 条、正常退出、不报错 | 是否为指定模块记录/不传时输出内容/非法或不存在模块名时输出内容 |
 
 ## 二、用例清单
 
@@ -49,10 +51,16 @@
 | TC-28 | REQ-01 | 两种编码都解不开返回空串 | 造一个非法字节文件 | `b"\xff\xfe\xfd\xff"` | 返回 `""`，不抛异常 | P1 | - | `test_log_parse.py::test_read_both_encoding_fail` |
 | TC-29 | REQ-02 | 空行被跳过且不计脏行 | 样本每行后插一个空行 | `SAMPLE.replace("\n","\n\n")` | `len(records)==25`、`dirty==1` | P1 | - | `test_log_parse.py::test_parse_skip_blank_lines` |
 | TC-30 | REQ-04 | 空记录列表 | 无 | `[]` | 返回 `("", "")` | P1 | - | `test_log_parse.py::test_time_span_empty` |
+| TC-31 | REQ-07 | `--module perception` 只留该模块消息 | 用 `tools/sample.log`（perception 共 6 条） | `["tools/sample.log","--module","perception"]` | 含 `模块过滤: perception`；消息行 6 条；**不含** `system \| boot sequence started`；级别统计仍为 `INFO=15 WARN=4 ERROR=4 DEBUG=2`（过滤不改变文件级统计） | P1 | - | `test_log_cli.py::test_module_filter` |
+| TC-32 | REQ-07 | 不传 `--module` 行为与改动前一致 | 同上 | `["tools/sample.log"]` | 与 TC-24 完全一致：含总行数 26 / 有效 25 / 脏行 1 / 时间跨度 / 四级统计；**不含** `模块过滤:`（证明没多做） | P0 | - | `test_log_cli.py::test_module_default_unchanged` |
+| TC-33 | REQ-07 | 不存在的模块名输出 0 条不报错 | 同上 | `["tools/sample.log","--module","nosuchmodule"]` | 含 `模块过滤: nosuchmodule`；**没有任何消息行**（断言输出中分隔符出现 0 次）；不抛异常、退出码 0 | P1 | - | `test_log_cli.py::test_module_unknown` |
+| TC-31 | REQ-07 | 按模块过滤只留该模块消息 | `sample.log` 存在（25 条有效记录） | ["tools/sample.log", "--module", "perception"]| 输出中 perception 消息 6 条；不出现`[system]` 字样 | P1 | - | `test_log_cli.py::test_module_filter` |
+| TC-32 | REQ-07 | 空模块名 | 无 | `[]` | 返回 `("", "")` | P2 | - | `test_log_parse.py::test_time_span_empty` |
+| TC-33 | REQ-07 | 非法模块名 | 无 | `[]` | 返回 `("", "")` | P2 | - | `test_log_parse.py::test_time_span_empty` |
 
 ## 三、覆盖与缺口
 
-**用例总数 30 条，与 `pytest` 收集到的 30 条一致。**
+**用例总数 33 条，与 `pytest` 收集到的 33 条一致。**
 
 | 需求 | 用例数 | 状态 |
 |---|---|---|
@@ -62,6 +70,25 @@
 | REQ-04 时间跨度（含空列表） | 2 | 已覆盖 |
 | REQ-05 模块统计 | 7 | 已覆盖 |
 | REQ-06 命令行接口 | 4 | 已覆盖（12.15 补齐） |
+
+### 代码覆盖率（12.22 加 `--module` 后）
+
+```
+tools\log_cli.py        67     28    58%   31-33, 131-134, 139-163, 167-172
+tools\log_parse.py      65     22    66%   158-193, 197
+TOTAL                  132     50    62%
+```
+
+33 条用例全绿。`log_cli.py` 从 63 行涨到 67 行（新增参数与过滤），未覆盖行仍是自测区 `_run/_check`、`__main__` 入口和 `except ModuleNotFoundError` 的备选 import 分支。
+
+### REQ-07 的实现记录（12.22）
+
+`--module` 是第一个**先写需求、再写用例、最后写实现**的参数，走完了完整链路：
+
+1. 需求里钉死了两件容易含糊的事：过滤只作用于消息列表（不改总行数/时间跨度/级别统计）、空串与不存在的模块名都输出 0 条且不报错
+2. 三条用例先写，跑出 `SystemExit: 2 / unrecognized arguments` 的红线
+3. 实现后 33 条全绿；其中 TC-32（向后兼容）在实现前后都必须绿——它的价值不是"改完变绿"，而是"改完不许变红"
+4. 踩到一个坑：`if module:` 会把 `--module ""` 当成没传参，必须写 `if module is not None`
 
 ### 代码覆盖率（12.17 补测后）
 
@@ -91,5 +118,5 @@ TOTAL                  128     50    61%
 - **P1**：单个场景错，但工具整体还能用（某个级别数错、时间跨度错）
 - **P2**：辅助性断言，错了不影响主结论（"INFO 最多"这种相对关系）
 
-**现有 P0 共 6 条**（TC-02、TC-03、TC-04、TC-06、TC-24、TC-25）。
+**现有 P0 共 7 条**（TC-02、TC-03、TC-04、TC-06、TC-24、TC-25、TC-32）。
 P0 全塞满等于没有优先级，所以这个规模是合适的。

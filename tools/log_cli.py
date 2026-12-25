@@ -69,50 +69,83 @@ def build_parser():
     return p
 
 
-def report(path, top=10, level=None ,module=None):
-    """读取并解析日志，把结果打印到屏幕。输出必须严格长这样：
+def load(path):
+    """读取并解析日志。
 
-    总行数: 26, 有效: 25, 脏行: 1
-    时间跨度: 2026-11-24 08:00:01 ~ 2026-11-24 08:20:05
-    级别统计: INFO=15 WARN=4 ERROR=4 DEBUG=2
-    模块消息（前 3 条）:
-      system | boot sequence started
-      ...
+    返回 (text, records, dirty)：
+        text    文件全文（读不出来时为 None）
+        records 解析出的有效记录列表
+        dirty   脏行数
 
-    规则：
-    - 文件读不出来（read_text 返回 ""）→ 只打印一行 `文件读取失败或不存在: {path}` 就返回
-    - 时间跨度用 time_span(records)
-    - 级别统计格式：`键=值` 用空格连起来，顺序用 counts 的 most_common()（次数多的在前）
-    - 如果 level 不是 None，先过滤 records 再取消息，并额外打印一行 `级别过滤: ERROR`
-        （注意：时间跨度用过滤前的全部记录算）
-    - 消息行格式：两个空格 + 模块 + " | " + 消息
+    读不出来（read_text 返回 ""）时返回 (None, [], 0)，由调用方决定怎么提示。
     """
     text = read_text(path)
     if text == "":
+        return None, [], 0
+    records, dirty = parse_log(text)
+    return text, records, dirty
+
+
+def summary_lines(text, records, dirty):
+    """生成全量统计的三行：总行数 / 时间跨度 / 级别统计。
+
+    注意：必须在过滤之前调用，级别统计按全部记录算。
+    """
+    lines = []
+    lines.append(f"总行数: {len(text.splitlines())}, 有效: {len(records)}, 脏行: {dirty}")
+
+    start, end = time_span(records)
+    lines.append(f"时间跨度: {start} ~ {end}")
+
+    counts = count_levels(records)
+    lines.append("级别统计: " + " ".join(f"{k}={v}" for k, v in counts.most_common()))
+    return lines
+
+
+def filter_records(records, level=None, module=None):
+    """按级别、模块依次过滤，返回 (过滤后的 records, 过滤说明行)。
+
+    顺序固定：先 level 后 module。说明行的顺序也固定，不能对调。
+    """
+    notes = []
+    if level is not None:
+        records = [r for r in records if r["level"] == level]
+        notes.append(f"级别过滤: {level}")
+    if module is not None:
+        records = [r for r in records if r["module"] == module]
+        notes.append(f"模块过滤: {module}")
+    return records, notes
+
+
+def message_lines(records, top):
+    """生成“模块消息”标题行 + 最多 top 条消息行。
+
+    每条消息格式：两个空格 + 模块 + " | " + 消息。
+    """
+    lines = [f"模块消息（前 {top} 条）:"]
+    for mod, msg in module_messages(records)[:top]:
+        lines.append(f"  {mod} | {msg}")
+    return lines
+
+
+def report(path, top=10, level=None ,module=None):
+    """读取并解析日志，把结果打印到屏幕。
+
+    这个函数只做编排：依次调用上面四个函数，把结果拼起来一次打印。
+    具体格式见各函数的 docstring。
+    """
+    text, records, dirty = load(path)
+    if text is None:
         print(f"文件读取失败或不存在: {path}")
         return
 
-    records, dirty = parse_log(text)
-    print(f"总行数: {len(text.splitlines())}, 有效: {len(records)}, 脏行: {dirty}")
+    lines = summary_lines(text, records, dirty)
 
-    start, end = time_span(records)
-    print(f"时间跨度: {start} ~ {end}")
+    filtered, notes = filter_records(records, level, module)
+    lines += notes
+    lines += message_lines(filtered, top)
 
-    counts = count_levels(records)
-    print("级别统计: " + " ".join(f"{k}={v}" for k, v in counts.most_common()))
-
-    if level is not None:
-        records = [r for r in records if r["level"] == level]
-        print(f"级别过滤: {level}")
-
-    if module is not None:
-        records = [r for r in records if r["module"] == module]
-        print(f"模块过滤: {module}")
-
-    pairs = module_messages(records)[:top]
-    print(f"模块消息（前 {top} 条）:")
-    for mod, msg in pairs:
-        print(f"  {mod} | {msg}")
+    print("\n".join(lines))
 
 
 def main(argv=None):
